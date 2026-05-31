@@ -273,20 +273,73 @@ function renderHistory(predictions) {
 // ── Catalog ───────────────────────────────────────────────────
 async function loadCatalog() {
   let diseases = [];
+
   try {
-    const res = await fetch(`${API_URL}/api/v1/diseases`);
-    diseases = (await res.json()).diseases || [];
-  } catch {}
+    const res = await fetch(`${API_URL}/api/v1/diseases`, {
+      headers: {
+        "ngrok-skip-browser-warning": "true"
+      }
+    });
+
+    const text = await res.text();
+
+    console.log("CATALOG RAW:", text);
+
+    const data = JSON.parse(text);
+
+    diseases = data.diseases || data || [];
+
+  } catch (err) {
+    console.error("Catalog error:", err);
+  }
+
   const grid = document.getElementById("catalogGrid");
-  if (!diseases.length) { grid.innerHTML = `<div class="catalog-card" style="grid-column:1/-1;text-align:center;color:var(--gray-500)">Start backend to load catalog</div>`; return; }
-  const B = { none:"var(--green-mid)", medium:"var(--amber)", high:"var(--red)", unknown:"var(--gray-200)" };
-  const I = { none:"🌿", medium:"🍂", high:"🍁", unknown:"🌱" };
-  grid.innerHTML = diseases.map(d => `<div class="catalog-card" style="border-top:3px solid ${B[d.severity]||B.unknown}">
-    <div class="catalog-icon">${I[d.severity]||"🌱"}</div>
-    <div class="catalog-name">${d.name||d.id}</div>
-    <span class="severity-badge severity-${d.severity||'unknown'}" style="margin-bottom:10px;font-size:11px;display:inline-flex;">${d.severity==='none'?'✓ Healthy':(d.severity||'?')+' severity'}</span>
-    <div class="catalog-desc">${(d.description||'').substring(0,90)}${(d.description||'').length>90?'…':''}</div>
-  </div>`).join("");
+
+  if (!diseases.length) {
+    grid.innerHTML = `
+      <div class="catalog-card"
+           style="grid-column:1/-1;text-align:center;color:var(--gray-500)">
+        Failed to load catalog
+      </div>`;
+    return;
+  }
+
+  const B = {
+    none:"var(--green-mid)",
+    medium:"var(--amber)",
+    high:"var(--red)",
+    unknown:"var(--gray-200)"
+  };
+
+  const I = {
+    none:"🌿",
+    medium:"🍂",
+    high:"🍁",
+    unknown:"🌱"
+  };
+
+  grid.innerHTML = diseases.map(d => `
+    <div class="catalog-card"
+         style="border-top:3px solid ${B[d.severity] || B.unknown}">
+      <div class="catalog-icon">${I[d.severity] || "🌱"}</div>
+
+      <div class="catalog-name">
+        ${d.name || d.id}
+      </div>
+
+      <span class="severity-badge severity-${d.severity || 'unknown'}"
+            style="margin-bottom:10px;font-size:11px;display:inline-flex;">
+        ${d.severity === 'none'
+          ? '✓ Healthy'
+          : (d.severity || '?') + ' severity'}
+      </span>
+
+      <div class="catalog-desc">
+        ${(d.description || '').substring(0, 90)}
+        ${(d.description || '').length > 90 ? '…' : ''}
+      </div>
+    </div>
+  `).join("");
 }
 
 // ── Mock ──────────────────────────────────────────────────────

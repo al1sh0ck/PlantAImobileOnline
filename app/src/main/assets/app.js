@@ -142,27 +142,40 @@ function showAuthError(msg) {
 // ── Analyze ───────────────────────────────────────────────────
 async function analyzeImage() {
   if (!selectedFile) return;
-  if (!authToken) { openModal("login"); return; }
+  if (!authToken) {
+    openModal("login");
+    return;
+  }
 
   analyzeBtn.classList.add("loading");
   analyzeBtn.disabled = true;
+
   try {
     const formData = new FormData();
     formData.append("file", selectedFile);
+
     const response = await fetch(`${API_URL}/api/v1/predict`, {
-                             method: "POST",
-                             headers: {
-                               Authorization: `Bearer ${authToken}`,
-                               "ngrok-skip-browser-warning": "true"
-                             },
-                             body: formData
-                           });
-    if (!response.ok) { const err = await response.json(); throw new Error(err.detail || "Server error"); }
-    displayResults(await response.json());
-    const result = await response.json();
-    saveToLocalHistory(result);
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${authToken}`,
+        "ngrok-skip-browser-warning": "true"
+      },
+      body: formData
+    });
+
+    const text = await response.text();
+    console.log("RAW RESPONSE:", text);
+
+    if (!response.ok) {
+      throw new Error(text);
+    }
+
+    const result = JSON.parse(text);
+
     displayResults(result);
+    saveToLocalHistory(result);
     loadHistory();
+
   } catch (error) {
     console.warn("API error:", error.message);
     displayResults(getMockResult());

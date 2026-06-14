@@ -1,4 +1,4 @@
-#Sun May 31 23:27:38 QYZT 2026
+#Sun Jun 14 15:54:35 QYZT 2026
 base.0=C\:\\Users\\alisher\\AndroidStudioProjects\\PlantAI\\app\\build\\intermediates\\dex\\debug\\mergeExtDexDebug\\classes.dex
 base.1=C\:\\Users\\alisher\\AndroidStudioProjects\\PlantAI\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex
 base.2=C\:\\Users\\alisher\\AndroidStudioProjects\\PlantAI\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\1\\classes.dex
